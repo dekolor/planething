@@ -40,11 +40,9 @@ Planething is a React-based flight tracking dashboard that displays real-time fl
   - `listFlights` - Paginated query to fetch flights (10 per page)
   - `getFlightStats` - Query to get statistics for all flights (totals, delays, airports)
   - `getFlightById` - Query to fetch single flight by ID for details page
-  - `upsertFlights` - Mutation to insert/update flight data (prevents duplicates)
-  - `addFlights` - Mutation to bulk insert flight data (legacy)
-  - `cleanupOldFlights` - Mutation to remove flights older than specified hours
-  - `truncateFlights` - Mutation to clear all flights (legacy)
-  - `fetchFlights` - Action to fetch live flight data with modular provider support (AeroDataBox/AviationStack)
+  - `upsertFlights` - Internal mutation to insert/update flight data (prevents duplicates)
+  - `cleanupOldFlights` - Internal mutation to remove flights older than specified hours
+  - `fetchFlights` - Internal action to fetch live flight data with modular provider support (AeroDataBox/AviationStack)
 - **auth.config.ts** - Convex Auth configuration
 - **auth.ts** - Authentication setup (likely exports auth utilities)
 
@@ -58,7 +56,7 @@ Planething is a React-based flight tracking dashboard that displays real-time fl
 7. Infinite scrolling loads more flights as user scrolls down using intersection observer
 8. Clicking on flight cards navigates to `/flight/:id` route showing detailed flight information
 9. Flight details page uses `getFlightById` to fetch comprehensive flight data
-10. Old flights can be cleaned up using `cleanupOldFlights` mutation
+10. Old flights can be cleaned up using `cleanupOldFlights` (`npx convex run myFunctions:cleanupOldFlights`)
 11. UI shows flight cards with departure/arrival info, delays, and real-time status
 
 ## Technology Stack
