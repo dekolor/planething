@@ -1,6 +1,6 @@
 import { v } from "convex/values";
-import { query, mutation, action } from "./_generated/server";
-import { api } from "./_generated/api";
+import { query, internalMutation, internalAction } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 // Write your Convex functions in any file inside this directory (`convex`).
 // See https://docs.convex.dev/functions for more.
@@ -105,7 +105,7 @@ export const getFlightById = query({
   },
 });
 
-export const upsertFlights = mutation({
+export const upsertFlights = internalMutation({
   args: {
     flights: v.array(
       v.object({
@@ -157,53 +157,7 @@ export const upsertFlights = mutation({
   },
 });
 
-// Keep the old addFlights for backward compatibility if needed
-export const addFlights = mutation({
-  args: {
-    flights: v.array(
-      v.object({
-        airlineName: v.string(),
-        airlineIcao: v.string(),
-        codesharedAirlineName: v.optional(v.string()),
-        codesharedAirlineIcao: v.optional(v.string()),
-        codesharedFlightNumber: v.optional(v.string()),
-        codesharedFlightIcao: v.optional(v.string()),
-        departureIcao: v.string(),
-        departureDelay: v.optional(v.string()),
-        departureScheduled: v.string(),
-        departureEstimated: v.optional(v.string()),
-        departureTerminal: v.optional(v.string()),
-        arrivalIcao: v.string(),
-        arrivalDelay: v.optional(v.string()),
-        arrivalScheduled: v.string(),
-        arrivalEstimated: v.optional(v.string()),
-        arrivalTerminal: v.optional(v.string()),
-        flightNumber: v.optional(v.string()),
-        flightIcao: v.string(),
-      }),
-    ),
-  },
-  handler: async (ctx, args) => {
-    const { flights } = args;
-
-    for (const flight of flights) {
-      await ctx.db.insert("flights", {
-        ...flight,
-      });
-    }
-  },
-});
-
-export const truncateFlights = mutation({
-  handler: async (ctx) => {
-    const flights = await ctx.db.query("flights").collect();
-    for (const flight of flights) {
-      await ctx.db.delete(flight._id);
-    }
-  },
-});
-
-export const cleanupOldFlights = mutation({
+export const cleanupOldFlights = internalMutation({
   args: {
     olderThanHours: v.optional(v.number()), // Default to 24 hours
   },
@@ -222,7 +176,7 @@ export const cleanupOldFlights = mutation({
   },
 });
 
-export const fetchFlights = action({
+export const fetchFlights = internalAction({
   args: {
     airportIcao: v.string(),
     type: v.optional(v.string()), // Optional for backward compatibility
@@ -260,7 +214,7 @@ async function fetchFlightsFromAeroDataBox(ctx: any, airportIcao: string) {
 
     if (allFlights.length > 0) {
       console.log(`Upserting ${allFlights.length} flights to database`);
-      await ctx.runMutation(api.myFunctions.upsertFlights, {
+      await ctx.runMutation(internal.myFunctions.upsertFlights, {
         flights: allFlights,
       });
       console.log(`Successfully processed ${allFlights.length} flights`);
@@ -367,7 +321,7 @@ async function fetchFlightsFromAviationStack(ctx: any, airportIcao: string, type
       };
     });
 
-    await ctx.runMutation(api.myFunctions.upsertFlights, {
+    await ctx.runMutation(internal.myFunctions.upsertFlights, {
       flights,
     });
   } catch (error) {
